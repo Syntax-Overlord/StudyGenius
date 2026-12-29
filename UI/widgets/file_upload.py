@@ -25,7 +25,7 @@ from PyQt5.QtCore import (  # pyright: ignore[reportMissingImports]
     pyqtSignal,
     QMimeData,
 )  # pyright: ignore[reportMissingImports]
-from PyQt5.QtGui import (
+from PyQt5.QtGui import (  # pyright: ignore[reportMissingImports]
     QDragEnterEvent,
     QDropEvent,
     QFont,
