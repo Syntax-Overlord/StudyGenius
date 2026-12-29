@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (
+from PyQt5.QtWidgets import (  # pyright: ignore[reportMissingImports]
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -20,8 +20,16 @@ from PyQt5.QtWidgets import (
     QFileDialog,
     QMessageBox,
 )
-from PyQt5.QtCore import Qt, pyqtSignal, QMimeData
-from PyQt5.QtGui import QDragEnterEvent, QDropEvent, QFont
+from PyQt5.QtCore import (  # pyright: ignore[reportMissingImports]
+    Qt,
+    pyqtSignal,
+    QMimeData,
+)  # pyright: ignore[reportMissingImports]
+from PyQt5.QtGui import (
+    QDragEnterEvent,
+    QDropEvent,
+    QFont,
+)  # pyright: ignore[reportMissingImports]
 from src.utils.file_handlers import PDFHandler, TextHandler
 
 
@@ -43,8 +51,7 @@ class FileUploadWidget(QWidget):
         # Create upload frame
         self.upload_frame = QFrame()
         self.upload_frame.setFrameStyle(QFrame.StyledPanel)
-        self.upload_frame.setStyleSheet(
-            """
+        self.upload_frame.setStyleSheet("""
             QFrame {
                 border: 2px dashed #ccc;
                 border-radius: 8px;
@@ -55,8 +62,7 @@ class FileUploadWidget(QWidget):
                 border-color: #0078d4;
                 background-color: #f0f8ff;
             }
-        """
-        )
+        """)
 
         frame_layout = QVBoxLayout(self.upload_frame)
         frame_layout.setAlignment(Qt.AlignCenter)
@@ -87,8 +93,7 @@ class FileUploadWidget(QWidget):
         # Browse button
         self.browse_button = QPushButton("Browse Files")
         self.browse_button.setFixedHeight(35)
-        self.browse_button.setStyleSheet(
-            """
+        self.browse_button.setStyleSheet("""
             QPushButton {
                 background-color: #0078d4;
                 color: white;
@@ -103,15 +108,13 @@ class FileUploadWidget(QWidget):
             QPushButton:pressed {
                 background-color: #005a9e;
             }
-        """
-        )
+        """)
         self.browse_button.clicked.connect(self.browse_file)
 
         # Clear button
         self.clear_button = QPushButton("Clear")
         self.clear_button.setFixedHeight(35)
-        self.clear_button.setStyleSheet(
-            """
+        self.clear_button.setStyleSheet("""
             QPushButton {
                 background-color: #6c757d;
                 color: white;
@@ -125,8 +128,7 @@ class FileUploadWidget(QWidget):
             QPushButton:pressed {
                 background-color: #545b62;
             }
-        """
-        )
+        """)
         self.clear_button.clicked.connect(self.clear_file)
         self.clear_button.setEnabled(False)
 
@@ -154,21 +156,18 @@ class FileUploadWidget(QWidget):
         """Handle drag enter event."""
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
-            self.upload_frame.setStyleSheet(
-                """
+            self.upload_frame.setStyleSheet("""
                 QFrame {
                     border: 2px solid #0078d4;
                     border-radius: 8px;
                     background-color: #e6f3ff;
                     padding: 20px;
                 }
-            """
-            )
+            """)
 
     def dragLeaveEvent(self, event):
         """Handle drag leave event."""
-        self.upload_frame.setStyleSheet(
-            """
+        self.upload_frame.setStyleSheet("""
             QFrame {
                 border: 2px dashed #ccc;
                 border-radius: 8px;
@@ -179,8 +178,7 @@ class FileUploadWidget(QWidget):
                 border-color: #0078d4;
                 background-color: #f0f8ff;
             }
-        """
-        )
+        """)
 
     def dropEvent(self, event: QDropEvent):
         """Handle drop event."""
