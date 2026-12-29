@@ -4,4 +4,4 @@ pdfplumber>=0.7.0
 sumy>=0.11.0
 nltk>=3.8
 
-pip install -r requirements.txt
+# pip install -r requirements.txt
