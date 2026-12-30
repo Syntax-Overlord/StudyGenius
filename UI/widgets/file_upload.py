@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (  # pyright: ignore[reportMissingImports]
+from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -20,12 +20,12 @@ from PyQt5.QtWidgets import (  # pyright: ignore[reportMissingImports]
     QFileDialog,
     QMessageBox,
 )
-from PyQt5.QtCore import (  # pyright: ignore[reportMissingImports]
+from PySide6.QtCore import (
     Qt,
-    pyqtSignal,
+    Signal as pyqtSignal,
     QMimeData,
-)  # pyright: ignore[reportMissingImports]
-from PyQt5.QtGui import (  # pyright: ignore[reportMissingImports]
+)
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDropEvent,
     QFont,
@@ -50,7 +50,7 @@ class FileUploadWidget(QWidget):
 
         # Create upload frame
         self.upload_frame = QFrame()
-        self.upload_frame.setFrameStyle(QFrame.StyledPanel)
+        self.upload_frame.setFrameStyle(QFrame.Shape.StyledPanel)
         self.upload_frame.setStyleSheet("""
             QFrame {
                 border: 2px dashed #ccc;
@@ -65,11 +65,11 @@ class FileUploadWidget(QWidget):
         """)
 
         frame_layout = QVBoxLayout(self.upload_frame)
-        frame_layout.setAlignment(Qt.AlignCenter)
+        frame_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Upload icon/text
         upload_label = QLabel("📁 Drop files here or click to browse")
-        upload_label.setAlignment(Qt.AlignCenter)
+        upload_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         upload_label.setFont(QFont("Segoe UI", 12))
         upload_label.setStyleSheet(
             "color: #666; border: none; background: transparent;"
@@ -78,7 +78,7 @@ class FileUploadWidget(QWidget):
 
         # Supported formats label
         formats_label = QLabel("Supported formats: PDF, TXT")
-        formats_label.setAlignment(Qt.AlignCenter)
+        formats_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         formats_label.setFont(QFont("Segoe UI", 10))
         formats_label.setStyleSheet(
             "color: #999; border: none; background: transparent;"

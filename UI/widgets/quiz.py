@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -22,8 +22,8 @@ from PyQt5.QtWidgets import (
     QScrollArea,
     QProgressBar,
 )
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QFont
+from PySide6.QtCore import Qt, Signal as pyqtSignal
+from PySide6.QtGui import QFont
 from src.utils.styles import AppStyles
 
 
@@ -47,10 +47,10 @@ class QuizWidget(QWidget):
         # Header
         header_layout = QHBoxLayout()
 
-        title_label = QLabel("❓ Quiz")
-        title_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
-        title_label.setStyleSheet("color: #333;")
-        header_layout.addWidget(title_label)
+        self.title_label = QLabel("❓ Quiz")
+        self.title_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+        self.title_label.setStyleSheet("color: #333;")
+        header_layout.addWidget(self.title_label)
 
         header_layout.addStretch()
 
@@ -64,8 +64,7 @@ class QuizWidget(QWidget):
         # Progress bar
         self.progress_bar = QProgressBar()
         self.progress_bar.setFixedHeight(8)
-        self.progress_bar.setStyleSheet(
-            """
+        self.progress_bar.setStyleSheet("""
             QProgressBar {
                 border: none;
                 background-color: #e9ecef;
@@ -75,23 +74,20 @@ class QuizWidget(QWidget):
                 background-color: #0078d4;
                 border-radius: 4px;
             }
-        """
-        )
+        """)
         layout.addWidget(self.progress_bar)
 
         # Quiz content area
         self.quiz_frame = QFrame()
-        self.quiz_frame.setFrameStyle(QFrame.StyledPanel)
-        self.quiz_frame.setStyleSheet(
-            """
+        self.quiz_frame.setFrameStyle(QFrame.Shape.StyledPanel)
+        self.quiz_frame.setStyleSheet("""
             QFrame {
                 background-color: white;
                 border: 1px solid #e9ecef;
                 border-radius: 8px;
                 padding: 25px;
             }
-        """
-        )
+        """)
 
         self.quiz_layout = QVBoxLayout(self.quiz_frame)
 
@@ -99,7 +95,7 @@ class QuizWidget(QWidget):
         self.default_label = QLabel(
             "Click 'Create Quiz' to generate questions from your text"
         )
-        self.default_label.setAlignment(Qt.AlignCenter)
+        self.default_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.default_label.setFont(QFont("Segoe UI", 13))
         self.default_label.setStyleSheet("color: #666; padding: 50px;")
         self.quiz_layout.addWidget(self.default_label)
@@ -113,9 +109,8 @@ class QuizWidget(QWidget):
         # Previous button
         self.prev_button = QPushButton("⬅️ Previous")
         self.prev_button.setFixedHeight(40)
-        self.prev_button.setFixedWidth(120)
-        self.prev_button.setStyleSheet(
-            """
+        self.prev_button.setMinimumWidth(120)
+        self.prev_button.setStyleSheet("""
             QPushButton {
                 background-color: #6c757d;
                 color: white;
@@ -131,17 +126,15 @@ class QuizWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.prev_button.clicked.connect(self.previous_question)
         self.prev_button.setEnabled(False)
 
         # Next/Submit button
         self.next_button = QPushButton("Next ➡️")
         self.next_button.setFixedHeight(40)
-        self.next_button.setFixedWidth(120)
-        self.next_button.setStyleSheet(
-            """
+        self.next_button.setMinimumWidth(120)
+        self.next_button.setStyleSheet("""
             QPushButton {
                 background-color: #0078d4;
                 color: white;
@@ -157,17 +150,15 @@ class QuizWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.next_button.clicked.connect(self.next_question)
         self.next_button.setEnabled(False)
 
         # Reset button
         self.reset_button = QPushButton("🔄 Reset Quiz")
         self.reset_button.setFixedHeight(40)
-        self.reset_button.setFixedWidth(120)
-        self.reset_button.setStyleSheet(
-            """
+        self.reset_button.setMinimumWidth(120)
+        self.reset_button.setStyleSheet("""
             QPushButton {
                 background-color: #dc3545;
                 color: white;
@@ -183,8 +174,7 @@ class QuizWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.reset_button.clicked.connect(self.reset_quiz)
         self.reset_button.setEnabled(False)
 
@@ -221,8 +211,10 @@ class QuizWidget(QWidget):
         # Clear existing content
         for i in reversed(range(self.quiz_layout.count())):
             item = self.quiz_layout.itemAt(i)
-            if item and item.widget() and item.widget() != self.default_label:
-                item.widget().setParent(None)
+            if item:
+                widget = item.widget()
+                if widget and widget != self.default_label:
+                    widget.setParent(None)
 
         question_data = self.questions[self.current_question]
 
@@ -230,7 +222,7 @@ class QuizWidget(QWidget):
         question_label = QLabel(
             f"Q{self.current_question + 1}: {question_data['question']}"
         )
-        question_label.setFont(QFont("Segoe UI", 12, QFont.Bold))
+        question_label.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
         question_label.setWordWrap(True)
         question_label.setStyleSheet("color: #333; margin-bottom: 15px; padding: 10px;")
         self.quiz_layout.addWidget(question_label)
@@ -241,8 +233,7 @@ class QuizWidget(QWidget):
         for i, option in enumerate(question_data["options"]):
             radio = QRadioButton(f"{chr(65 + i)}. {option}")
             radio.setFont(QFont("Segoe UI", 11))
-            radio.setStyleSheet(
-                """
+            radio.setStyleSheet("""
                 QRadioButton {
                     color: #333;
                     padding: 8px;
@@ -262,8 +253,7 @@ class QuizWidget(QWidget):
                     border-radius: 8px;
                     background-color: #0078d4;
                 }
-            """
-            )
+            """)
 
             # Check if this option was previously selected
             if self.user_answers[self.current_question] == i:
@@ -342,12 +332,16 @@ class QuizWidget(QWidget):
         """Display quiz results."""
         # Clear existing content
         for i in reversed(range(self.quiz_layout.count())):
-            self.quiz_layout.itemAt(i).widget().setParent(None)
+            item = self.quiz_layout.itemAt(i)
+            if item:
+                widget = item.widget()
+                if widget:
+                    widget.setParent(None)
 
         # Results header
         results_label = QLabel("🎉 Quiz Complete!")
-        results_label.setFont(QFont("Segoe UI", 16, QFont.Bold))
-        results_label.setAlignment(Qt.AlignCenter)
+        results_label.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
+        results_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         results_label.setStyleSheet("color: #28a745; margin-bottom: 20px;")
         self.quiz_layout.addWidget(results_label)
 
@@ -355,8 +349,8 @@ class QuizWidget(QWidget):
         score_label = QLabel(
             f"Your Score: {correct_answers}/{len(self.questions)} ({score_percentage:.1f}%)"
         )
-        score_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
-        score_label.setAlignment(Qt.AlignCenter)
+        score_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+        score_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         score_label.setStyleSheet("color: #333; margin-bottom: 15px;")
         self.quiz_layout.addWidget(score_label)
 
@@ -376,7 +370,7 @@ class QuizWidget(QWidget):
 
         message_label = QLabel(message)
         message_label.setFont(QFont("Segoe UI", 12))
-        message_label.setAlignment(Qt.AlignCenter)
+        message_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         message_label.setStyleSheet(f"color: {color}; margin-bottom: 20px;")
         self.quiz_layout.addWidget(message_label)
 
@@ -402,17 +396,25 @@ class QuizWidget(QWidget):
         )
 
         # Update button fonts and sizes
-        button_font = QFont("Segoe UI", font_size, QFont.Bold)
+        button_font = QFont("Segoe UI", font_size, QFont.Weight.Bold)
         button_height = max(45, font_size * 3)  # Increased minimum
-        button_width = max(130, font_size * 10)  # Increased minimum
+        buttons = [self.prev_button, self.next_button, self.reset_button]
 
-        for button in [self.prev_button, self.next_button, self.reset_button]:
+        for button in buttons:
             button.setFont(button_font)
             button.setFixedHeight(button_height)
+
+        original_next_text = self.next_button.text()
+        self.next_button.setText("✅ Submit Quiz")
+        button_width = max(button.sizeHint().width() for button in buttons)
+        self.next_button.setText(original_next_text)
+        for button in buttons:
             button.setFixedWidth(button_width)
 
         # Update label fonts
-        title_font = QFont("Segoe UI", font_size + 3, QFont.Bold)  # Larger difference
+        title_font = QFont(
+            "Segoe UI", font_size + 3, QFont.Weight.Bold
+        )  # Larger difference
         small_font = QFont("Segoe UI", max(12, font_size - 2))  # Minimum 12
 
         if hasattr(self, "title_label"):

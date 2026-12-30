@@ -10,9 +10,9 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import QWidget, QHBoxLayout, QPushButton, QFrame, QSizePolicy
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QFont
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QFrame, QSizePolicy
+from PySide6.QtCore import Qt, Signal as pyqtSignal
+from PySide6.QtGui import QFont
 from src.utils.styles import AppStyles
 
 
@@ -36,17 +36,15 @@ class ActionButtonsWidget(QWidget):
 
         # Create action buttons frame
         self.buttons_frame = QFrame()
-        self.buttons_frame.setFrameStyle(QFrame.StyledPanel)
-        self.buttons_frame.setStyleSheet(
-            """
+        self.buttons_frame.setFrameStyle(QFrame.Shape.StyledPanel)
+        self.buttons_frame.setStyleSheet("""
             QFrame {
                 background-color: #f8f9fa;
                 border: 1px solid #dee2e6;
                 border-radius: 8px;
                 padding: 15px;
             }
-        """
-        )
+        """)
 
         frame_layout = QHBoxLayout(self.buttons_frame)
         frame_layout.setSpacing(20)
@@ -80,17 +78,16 @@ class ActionButtonsWidget(QWidget):
         """Create a styled action button."""
         button = QPushButton(text)
         button.setFixedHeight(60)  # Increased from 50
-        button.setMinimumWidth(200)  # Increased from 180
-        button.setFont(QFont("Segoe UI", 14, QFont.Bold))  # Increased from 11
+        button.setMinimumWidth(0)
+        button.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))  # Increased from 11
         button.setToolTip(tooltip)
-        button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
         # Calculate hover and pressed colors
         hover_color = self.darken_color(color, 0.9)
         pressed_color = self.darken_color(color, 0.8)
 
-        button.setStyleSheet(
-            f"""
+        button.setStyleSheet(f"""
             QPushButton {{
                 background-color: {color};
                 color: white;
@@ -101,18 +98,15 @@ class ActionButtonsWidget(QWidget):
             }}
             QPushButton:hover {{
                 background-color: {hover_color};
-                transform: translateY(-1px);
             }}
             QPushButton:pressed {{
                 background-color: {pressed_color};
-                transform: translateY(0px);
             }}
             QPushButton:disabled {{
                 background-color: #e9ecef;
                 color: #6c757d;
             }}
-        """
-        )
+        """)
 
         return button
 
@@ -147,9 +141,9 @@ class ActionButtonsWidget(QWidget):
         )
 
         # Update button fonts and styles
-        button_font = QFont("Segoe UI", font_size, QFont.Bold)
+        button_font = QFont("Segoe UI", font_size, QFont.Weight.Bold)
 
         for button in [self.summarize_button, self.flashcards_button, self.quiz_button]:
             button.setFont(button_font)
             button.setFixedHeight(max(50, font_size * 4))
-            button.setMinimumWidth(max(180, font_size * 15))
+            button.setMinimumWidth(max(140, button.sizeHint().width()))

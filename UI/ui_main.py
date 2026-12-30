@@ -10,23 +10,22 @@ import os
 # Add src directory to Python path for imports
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(__file__)), "src"))
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QApplication,
     QMainWindow,
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
-    QPushButton,
     QLabel,
     QStackedWidget,
     QSplitter,
-    QDesktopWidget,
     QTextEdit,
     QScrollArea,
     QSizePolicy,
 )
-from PyQt5.QtCore import Qt, pyqtSignal, QTimer
-from PyQt5.QtGui import QFont
+
+from PySide6.QtCore import Qt, Signal as pyqtSignal, QTimer
+from PySide6.QtGui import QFont
 from UI.widgets.file_upload import FileUploadWidget
 from UI.widgets.text_display import TextDisplayWidget
 from UI.widgets.action_buttons import ActionButtonsWidget
@@ -87,7 +86,7 @@ class StudyGeniusUI(QMainWindow):
         right_panel = self.create_right_panel()
 
         # Create splitter for resizable panels
-        splitter = QSplitter(Qt.Horizontal)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(left_panel)
         splitter.addWidget(right_panel)
         splitter.setSizes([900, 300])  # Initial sizes
@@ -99,7 +98,7 @@ class StudyGeniusUI(QMainWindow):
 
     def center_window(self):
         """Center the window on the screen."""
-        screen = QDesktopWidget().screenGeometry()
+        screen = QApplication.primaryScreen().availableGeometry()
         size = self.geometry()
         self.move(
             (screen.width() - size.width()) // 2, (screen.height() - size.height()) // 2
@@ -110,33 +109,33 @@ class StudyGeniusUI(QMainWindow):
         # Create a scroll area for the entire left panel
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
-        scroll_area.setFrameShape(QScrollArea.NoFrame)
-        scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         # Create the actual content widget
         left_widget = QWidget()
-        left_layout = QVBoxLayout(left_widget)
-        left_layout.setSpacing(15)
-        left_layout.setContentsMargins(5, 5, 5, 5)
+        self.left_layout = QVBoxLayout(left_widget)
+        self.left_layout.setSpacing(15)
+        self.left_layout.setContentsMargins(5, 5, 5, 5)
 
         # Title section
         self.title_label = QLabel("StudyGenius – AI Text Analyzer")
-        self.title_label.setAlignment(Qt.AlignCenter)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title_label.setStyleSheet(AppStyles.get_title_style())
-        left_layout.addWidget(self.title_label)
+        self.left_layout.addWidget(self.title_label)
 
         # File upload section
         self.file_upload_widget = FileUploadWidget()
-        left_layout.addWidget(self.file_upload_widget)
+        self.left_layout.addWidget(self.file_upload_widget)
 
         # Text display section
         self.text_display_widget = TextDisplayWidget()
-        left_layout.addWidget(self.text_display_widget)
+        self.left_layout.addWidget(self.text_display_widget)
 
         # Action buttons section
         self.action_buttons_widget = ActionButtonsWidget()
-        left_layout.addWidget(self.action_buttons_widget)
+        self.left_layout.addWidget(self.action_buttons_widget)
 
         # Content display section (flashcards/quiz/summary)
         self.content_stack = QStackedWidget()
@@ -145,7 +144,7 @@ class StudyGeniusUI(QMainWindow):
         self.default_view = QLabel(
             "Upload a file and generate content to see flashcards or quiz questions here."
         )
-        self.default_view.setAlignment(Qt.AlignCenter)
+        self.default_view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.default_view.setStyleSheet("color: #666; padding: 50px;")
         self.content_stack.addWidget(self.default_view)
 
@@ -161,11 +160,11 @@ class StudyGeniusUI(QMainWindow):
         self.quiz_widget = QuizWidget()
         self.content_stack.addWidget(self.quiz_widget)
 
-        left_layout.addWidget(self.content_stack)
+        self.left_layout.addWidget(self.content_stack)
 
         # Footer
         self.footer_widget = FooterWidget()
-        left_layout.addWidget(self.footer_widget)
+        self.left_layout.addWidget(self.footer_widget)
 
         # Set the content widget in the scroll area
         scroll_area.setWidget(left_widget)
@@ -196,16 +195,16 @@ class StudyGeniusUI(QMainWindow):
 
         # Title
         title_label = QLabel("📄 Text Summary")
-        title_label.setFont(QFont("Segoe UI", 16, QFont.Bold))
+        title_label.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
         title_label.setStyleSheet("color: #2c3e50; margin-bottom: 5px;")
-        title_label.setAlignment(Qt.AlignCenter)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title_label)
 
         # Summary info
         self.summary_info_label = QLabel()
         self.summary_info_label.setFont(QFont("Segoe UI", 11))
         self.summary_info_label.setStyleSheet("color: #7f8c8d; margin-bottom: 5px;")
-        self.summary_info_label.setAlignment(Qt.AlignCenter)
+        self.summary_info_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.summary_info_label)
 
         # Summary text area - no scroll area, just a simple text edit
@@ -214,10 +213,9 @@ class StudyGeniusUI(QMainWindow):
         self.summary_text_area.setFont(QFont("Segoe UI", 13))
         # Remove height constraints to let it expand naturally
         self.summary_text_area.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Expanding
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
-        self.summary_text_area.setStyleSheet(
-            """
+        self.summary_text_area.setStyleSheet("""
             QTextEdit {
                 border: 1px solid #bdc3c7;
                 border-radius: 6px;
@@ -230,20 +228,18 @@ class StudyGeniusUI(QMainWindow):
             QTextEdit:focus {
                 border-color: #3498db;
             }
-        """
-        )
+        """)
         self.summary_text_area.setPlaceholderText("Summary will appear here...")
-        self.summary_text_area.setLineWrapMode(QTextEdit.WidgetWidth)
-        self.summary_text_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.summary_text_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.summary_text_area.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
+        self.summary_text_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.summary_text_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         layout.addWidget(self.summary_text_area)
 
         # Summary statistics
         self.summary_stats_label = QLabel()
         self.summary_stats_label.setFont(QFont("Segoe UI", 10))
-        self.summary_stats_label.setStyleSheet(
-            """
+        self.summary_stats_label.setStyleSheet("""
             QLabel {
                 color: #7f8c8d; 
                 padding: 8px;
@@ -251,9 +247,8 @@ class StudyGeniusUI(QMainWindow):
                 border-radius: 4px;
                 margin-top: 5px;
             }
-        """
-        )
-        self.summary_stats_label.setAlignment(Qt.AlignCenter)
+        """)
+        self.summary_stats_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.summary_stats_label.setWordWrap(True)
         layout.addWidget(self.summary_stats_label)
 
@@ -280,13 +275,13 @@ class StudyGeniusUI(QMainWindow):
 
         # Base calculation: scale font with window size
         scale_factor = min(width / 1400, height / 900)  # Based on default window size
-        scale_factor = max(1.2, min(scale_factor, 2.5))  # Much larger scaling
+        scale_factor = max(0.9, min(scale_factor, 1.25))
 
         font_size = int(self.base_font_size * scale_factor)
-        title_size = int(28 * scale_factor)  # Increased title size
+        title_size = int(28 * scale_factor)
 
         # Update title font
-        title_font = QFont("Segoe UI", title_size, QFont.Bold)
+        title_font = QFont("Segoe UI", title_size, QFont.Weight.Bold)
         self.title_label.setFont(title_font)
 
         # Update default view font
@@ -295,7 +290,7 @@ class StudyGeniusUI(QMainWindow):
 
         # Update summary widget fonts
         if hasattr(self, "summary_text_area"):
-            summary_title_font = QFont("Segoe UI", int(16 * scale_factor), QFont.Bold)
+            summary_title_font = QFont("Segoe UI", int(16 * scale_factor), QFont.Weight.Bold)
             summary_text_font = QFont("Segoe UI", int(13 * scale_factor))
             summary_info_font = QFont("Segoe UI", int(11 * scale_factor))
             summary_stats_font = QFont("Segoe UI", int(10 * scale_factor))
@@ -327,6 +322,10 @@ class StudyGeniusUI(QMainWindow):
 
     def handle_file_upload(self, file_path, content):
         """Handle file upload and emit signal for backend processing."""
+        self.left_layout.removeWidget(self.file_upload_widget)
+        upload_position = self.left_layout.count() - 1 if file_path else 1
+        self.left_layout.insertWidget(upload_position, self.file_upload_widget)
+
         self.text_display_widget.set_text(content)
         self.insights_widget.update_file_info(file_path, len(content))
         self.statusBar().showMessage(f"File loaded: {os.path.basename(file_path)}")
@@ -425,7 +424,10 @@ class StudyGeniusUI(QMainWindow):
 
     def display_summary(self, summary_text):
         """Display summary result from backend."""
-        # You can implement this to show summary in a dialog or text widget
+        self.summary_text_area.setPlainText(summary_text)
+        self.summary_info_label.setText("Generated summary")
+        self.adjust_summary_text_height()
+        self.content_stack.setCurrentWidget(self.summary_widget)
         self.statusBar().showMessage("Summary generated")
 
     def display_flashcards(self, flashcards_data):
@@ -482,8 +484,7 @@ def run_ui():
     app.setApplicationVersion("1.0.0")
     app.setOrganizationName("StudyGenius")
 
-    # Apply Windows-native styling
-    app.setStyle("Fusion")
+    AppStyles.apply_application_palette(app)
 
     # Create and show main window
     window = StudyGeniusUI()
@@ -494,4 +495,4 @@ def run_ui():
 
 if __name__ == "__main__":
     app, window = run_ui()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

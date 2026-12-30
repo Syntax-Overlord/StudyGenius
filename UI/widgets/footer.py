@@ -3,9 +3,9 @@ Footer widget for StudyGenius application.
 Displays version information and credits.
 """
 
-from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QFrame
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QFrame
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
 
 
 class FooterWidget(QWidget):
@@ -22,15 +22,13 @@ class FooterWidget(QWidget):
 
         # Create footer frame
         footer_frame = QFrame()
-        footer_frame.setFrameStyle(QFrame.HLine)
-        footer_frame.setStyleSheet(
-            """
+        footer_frame.setFrameStyle(QFrame.Shape.HLine)
+        footer_frame.setStyleSheet("""
             QFrame {
                 color: #dee2e6;
                 background-color: transparent;
             }
-        """
-        )
+        """)
 
         # Footer layout
         footer_layout = QHBoxLayout()

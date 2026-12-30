@@ -15,12 +15,13 @@ current_dir = Path(__file__).parent
 sys.path.append(str(current_dir / "src"))
 sys.path.append(str(current_dir / "UI"))
 
-from PyQt5.QtWidgets import QApplication, QMessageBox
-from PyQt5.QtCore import pyqtSignal
+from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtCore import Signal as pyqtSignal
 from UI.ui_main import StudyGeniusUI
 from src.textTransformer import TextTransformer
 from src.flashCard import FlashCardGenerator
 from src.quiz import QuizGenerator
+from src.utils.styles import AppStyles
 
 
 class StudyGeniusApp:
@@ -28,6 +29,7 @@ class StudyGeniusApp:
 
     def __init__(self):
         self.app = QApplication(sys.argv)
+        AppStyles.apply_application_palette(self.app)
         self.ui = StudyGeniusUI()
 
         # Initialize backend processors
@@ -273,7 +275,7 @@ class StudyGeniusApp:
         """Run the application."""
         try:
             self.ui.show()
-            return self.app.exec_()
+            return self.app.exec()
         except Exception as e:
             self.show_error(f"Application error: {str(e)}")
             return 1

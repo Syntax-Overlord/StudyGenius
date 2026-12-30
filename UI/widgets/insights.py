@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QLabel,
@@ -19,8 +19,8 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QGroupBox,
 )
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
 from src.utils.styles import AppStyles
 
 
@@ -40,7 +40,9 @@ class InsightsWidget(QWidget):
 
         # Title
         self.title_label = QLabel("📊 Study Insights")
-        self.title_label.setFont(QFont("Segoe UI", 18, QFont.Bold))  # Increased from 16
+        self.title_label.setFont(
+            QFont("Segoe UI", 18, QFont.Weight.Bold)
+        )  # Increased from 16
         self.title_label.setStyleSheet("color: #333; margin-bottom: 10px;")
         layout.addWidget(self.title_label)
 
@@ -65,9 +67,8 @@ class InsightsWidget(QWidget):
     def create_info_group(self, title):
         """Create a styled information group."""
         group = QGroupBox(title)
-        group.setFont(QFont("Segoe UI", 10, QFont.Bold))
-        group.setStyleSheet(
-            """
+        group.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        group.setStyleSheet("""
             QGroupBox {
                 font-weight: bold;
                 border: 1px solid #dee2e6;
@@ -83,8 +84,7 @@ class InsightsWidget(QWidget):
                 color: #495057;
                 background-color: transparent;
             }
-        """
-        )
+        """)
 
         layout = QVBoxLayout(group)
         layout.setSpacing(8)
@@ -150,8 +150,7 @@ class InsightsWidget(QWidget):
             self.difficulty_bar = QProgressBar()
             self.difficulty_bar.setFixedHeight(25)  # Increased from 20
             self.difficulty_bar.setTextVisible(False)
-            self.difficulty_bar.setStyleSheet(
-                """
+            self.difficulty_bar.setStyleSheet("""
                 QProgressBar {
                     border: 1px solid #ccc;
                     border-radius: 10px;
@@ -160,8 +159,7 @@ class InsightsWidget(QWidget):
                 QProgressBar::chunk {
                     border-radius: 9px;
                 }
-            """
-            )
+            """)
             layout.addWidget(self.difficulty_bar)
 
             self.difficulty_desc_label = QLabel(
@@ -267,8 +265,7 @@ class InsightsWidget(QWidget):
         if word_count == 0:
             self.difficulty_label.setText("Assessment: --")
             self.difficulty_bar.setValue(0)
-            self.difficulty_bar.setStyleSheet(
-                """
+            self.difficulty_bar.setStyleSheet("""
                 QProgressBar {
                     border: 1px solid #ccc;
                     border-radius: 10px;
@@ -278,8 +275,7 @@ class InsightsWidget(QWidget):
                     border-radius: 9px;
                     background-color: #e9ecef;
                 }
-            """
-            )
+            """)
             return
 
         # Simple difficulty calculation based on text characteristics
@@ -345,8 +341,7 @@ class InsightsWidget(QWidget):
 
         self.difficulty_label.setText(f"Assessment: {level}")
         self.difficulty_bar.setValue(difficulty_score)
-        self.difficulty_bar.setStyleSheet(
-            f"""
+        self.difficulty_bar.setStyleSheet(f"""
             QProgressBar {{
                 border: 1px solid #ccc;
                 border-radius: 10px;
@@ -356,8 +351,7 @@ class InsightsWidget(QWidget):
                 border-radius: 9px;
                 background-color: {color};
             }}
-        """
-        )
+        """)
 
     def update_fonts(self, window_width=1400, window_height=900):
         """Update font sizes based on window dimensions."""
@@ -367,7 +361,7 @@ class InsightsWidget(QWidget):
 
         # Update title font
         title_font = QFont(
-            "Segoe UI", font_size + 4, QFont.Bold
+            "Segoe UI", font_size + 4, QFont.Weight.Bold
         )  # Even larger difference
         self.title_label.setFont(title_font)
 
@@ -403,8 +397,7 @@ class InsightsWidget(QWidget):
             self.study_metrics_group,
             self.difficulty_group,
         ]:
-            group.setStyleSheet(
-                f"""
+            group.setStyleSheet(f"""
                 QGroupBox {{
                     font-weight: bold;
                     border: 1px solid #dee2e6;
@@ -421,5 +414,4 @@ class InsightsWidget(QWidget):
                     color: #495057;
                     background-color: transparent;
                 }}
-            """
-            )
+            """)

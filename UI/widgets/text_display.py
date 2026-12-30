@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QTextEdit,
@@ -19,8 +19,8 @@ from PyQt5.QtWidgets import (
     QPushButton,
     QFrame,
 )
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QFont
+from PySide6.QtCore import Qt, Signal as pyqtSignal
+from PySide6.QtGui import QFont
 from src.utils.styles import AppStyles
 
 
@@ -42,10 +42,10 @@ class TextDisplayWidget(QWidget):
         # Header
         header_layout = QHBoxLayout()
 
-        title_label = QLabel("📝 Document Content")
-        title_label.setFont(QFont("Segoe UI", 12, QFont.Bold))
-        title_label.setStyleSheet("color: #333;")
-        header_layout.addWidget(title_label)
+        self.title_label = QLabel("📝 Document Content")
+        self.title_label.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+        self.title_label.setStyleSheet("color: #333;")
+        header_layout.addWidget(self.title_label)
 
         header_layout.addStretch()
 
@@ -74,8 +74,7 @@ class TextDisplayWidget(QWidget):
         # Clear text button
         self.clear_button = QPushButton("Clear Text")
         self.clear_button.setFixedHeight(30)
-        self.clear_button.setStyleSheet(
-            """
+        self.clear_button.setStyleSheet("""
             QPushButton {
                 background-color: #dc3545;
                 color: white;
@@ -94,16 +93,14 @@ class TextDisplayWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.clear_button.clicked.connect(self.clear_text)
         self.clear_button.setEnabled(False)
 
         # Copy text button
         self.copy_button = QPushButton("Copy All")
         self.copy_button.setFixedHeight(30)
-        self.copy_button.setStyleSheet(
-            """
+        self.copy_button.setStyleSheet("""
             QPushButton {
                 background-color: #17a2b8;
                 color: white;
@@ -122,8 +119,7 @@ class TextDisplayWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.copy_button.clicked.connect(self.copy_text)
         self.copy_button.setEnabled(False)
 
@@ -178,7 +174,7 @@ class TextDisplayWidget(QWidget):
         # Update header labels
         if hasattr(self, "title_label"):
             title_font = QFont(
-                "Segoe UI", font_size + 3, QFont.Bold
+                "Segoe UI", font_size + 3, QFont.Weight.Bold
             )  # Larger difference
             self.title_label.setFont(title_font)
 

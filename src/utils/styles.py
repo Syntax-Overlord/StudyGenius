@@ -3,9 +3,28 @@ Application styles for StudyGenius.
 Contains centralized styling definitions for responsive UI appearance.
 """
 
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QApplication
+
 
 class AppStyles:
     """Centralized styling for the StudyGenius application with responsive design."""
+
+    @staticmethod
+    def apply_application_palette(app: QApplication):
+        """Apply the light palette used by the application."""
+        app.setStyle("Fusion")
+        palette = app.palette()
+        palette.setColor(QPalette.ColorRole.Window, QColor("#f5f5f5"))
+        palette.setColor(QPalette.ColorRole.WindowText, QColor("#333333"))
+        palette.setColor(QPalette.ColorRole.Base, QColor("#ffffff"))
+        palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#f8f9fa"))
+        palette.setColor(QPalette.ColorRole.Text, QColor("#333333"))
+        palette.setColor(QPalette.ColorRole.Button, QColor("#f8f9fa"))
+        palette.setColor(QPalette.ColorRole.ButtonText, QColor("#333333"))
+        palette.setColor(QPalette.ColorRole.Highlight, QColor("#0078d4"))
+        palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#ffffff"))
+        app.setPalette(palette)
 
     @staticmethod
     def get_main_window_style():
@@ -163,8 +182,8 @@ class AppStyles:
     ):
         """Calculate responsive font size based on window dimensions."""
         scale_factor = min(current_width / window_width, current_height / window_height)
-        scale_factor = max(1.2, min(scale_factor, 2.5))  # Much larger: 1.2 to 2.5
-        return max(12, int(base_size * scale_factor))  # Minimum font size of 12
+        scale_factor = max(0.9, min(scale_factor, 1.25))
+        return max(11, int(base_size * scale_factor))
 
     @staticmethod
     def get_responsive_button_style(font_size=14):

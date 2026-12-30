@@ -10,7 +10,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "src")
 )
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -19,8 +19,8 @@ from PyQt5.QtWidgets import (
     QFrame,
     QSizePolicy,
 )
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QFont
+from PySide6.QtCore import Qt, Signal as pyqtSignal
+from PySide6.QtGui import QFont
 from src.utils.styles import AppStyles
 
 
@@ -43,10 +43,10 @@ class FlashcardsWidget(QWidget):
         # Header
         header_layout = QHBoxLayout()
 
-        title_label = QLabel("🗂️ Flashcards")
-        title_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
-        title_label.setStyleSheet("color: #333;")
-        header_layout.addWidget(title_label)
+        self.title_label = QLabel("🗂️ Flashcards")
+        self.title_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+        self.title_label.setStyleSheet("color: #333;")
+        header_layout.addWidget(self.title_label)
 
         header_layout.addStretch()
 
@@ -60,9 +60,8 @@ class FlashcardsWidget(QWidget):
         # Flashcard display area
         self.card_frame = QFrame()
         self.card_frame.setMinimumHeight(500)  # Increased from 250 to 500 (2x height)
-        self.card_frame.setFrameStyle(QFrame.StyledPanel)
-        self.card_frame.setStyleSheet(
-            """
+        self.card_frame.setFrameStyle(QFrame.Shape.StyledPanel)
+        self.card_frame.setStyleSheet("""
             QFrame {
                 background-color: white;
                 border: 2px solid #e9ecef;
@@ -72,18 +71,16 @@ class FlashcardsWidget(QWidget):
             QFrame:hover {
                 border-color: #0078d4;
             }
-        """
-        )
+        """)
 
         card_layout = QVBoxLayout(self.card_frame)
-        card_layout.setAlignment(Qt.AlignCenter)
+        card_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Side indicator (Front/Back)
         self.side_label = QLabel("Front")
-        self.side_label.setAlignment(Qt.AlignCenter)
-        self.side_label.setFont(QFont("Segoe UI", 10, QFont.Bold))
-        self.side_label.setStyleSheet(
-            """
+        self.side_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.side_label.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self.side_label.setStyleSheet("""
             QLabel {
                 color: #0078d4;
                 background-color: #e6f3ff;
@@ -91,19 +88,19 @@ class FlashcardsWidget(QWidget):
                 padding: 4px 12px;
                 margin-bottom: 10px;
             }
-        """
-        )
+        """)
         self.side_label.setFixedHeight(24)
-        self.side_label.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        card_layout.addWidget(self.side_label, alignment=Qt.AlignCenter)
+        self.side_label.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
+        )
+        card_layout.addWidget(self.side_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # Card content
         self.content_label = QLabel("Click 'Generate Flashcards' to create study cards")
-        self.content_label.setAlignment(Qt.AlignCenter)
+        self.content_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.content_label.setFont(QFont("Segoe UI", 13))
         self.content_label.setWordWrap(True)
-        self.content_label.setStyleSheet(
-            """
+        self.content_label.setStyleSheet("""
             QLabel {
                 color: #333;
                 line-height: 1.5;
@@ -111,13 +108,12 @@ class FlashcardsWidget(QWidget):
                 border: none;
                 padding: 20px;
             }
-        """
-        )
+        """)
         card_layout.addWidget(self.content_label)
 
         # Flip hint
         self.flip_hint = QLabel("💡 Click on the card to flip")
-        self.flip_hint.setAlignment(Qt.AlignCenter)
+        self.flip_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.flip_hint.setFont(QFont("Segoe UI", 10))
         self.flip_hint.setStyleSheet(
             "color: #999; background: transparent; border: none;"
@@ -138,8 +134,7 @@ class FlashcardsWidget(QWidget):
         self.prev_button.setFixedHeight(40)
         self.prev_button.setFixedWidth(120)
         self.prev_button.setFont(QFont("Segoe UI", 10))
-        self.prev_button.setStyleSheet(
-            """
+        self.prev_button.setStyleSheet("""
             QPushButton {
                 background-color: #6c757d;
                 color: white;
@@ -157,8 +152,7 @@ class FlashcardsWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.prev_button.clicked.connect(self.previous_card)
         self.prev_button.setEnabled(False)
 
@@ -166,9 +160,8 @@ class FlashcardsWidget(QWidget):
         self.flip_button = QPushButton("🔄 Flip Card")
         self.flip_button.setFixedHeight(40)
         self.flip_button.setFixedWidth(120)
-        self.flip_button.setFont(QFont("Segoe UI", 10, QFont.Bold))
-        self.flip_button.setStyleSheet(
-            """
+        self.flip_button.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self.flip_button.setStyleSheet("""
             QPushButton {
                 background-color: #0078d4;
                 color: white;
@@ -186,8 +179,7 @@ class FlashcardsWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.flip_button.clicked.connect(self.flip_card)
         self.flip_button.setEnabled(False)
 
@@ -196,8 +188,7 @@ class FlashcardsWidget(QWidget):
         self.next_button.setFixedHeight(40)
         self.next_button.setFixedWidth(120)
         self.next_button.setFont(QFont("Segoe UI", 10))
-        self.next_button.setStyleSheet(
-            """
+        self.next_button.setStyleSheet("""
             QPushButton {
                 background-color: #28a745;
                 color: white;
@@ -215,8 +206,7 @@ class FlashcardsWidget(QWidget):
                 background-color: #e9ecef;
                 color: #6c757d;
             }
-        """
-        )
+        """)
         self.next_button.clicked.connect(self.next_card)
         self.next_button.setEnabled(False)
 
@@ -255,29 +245,25 @@ class FlashcardsWidget(QWidget):
         if self.showing_front:
             self.side_label.setText("Front")
             self.content_label.setText(card["front"])
-            self.side_label.setStyleSheet(
-                """
+            self.side_label.setStyleSheet("""
                 QLabel {
                     color: #0078d4;
                     background-color: #e6f3ff;
                     border-radius: 12px;
                     padding: 4px 12px;
                 }
-            """
-            )
+            """)
         else:
             self.side_label.setText("Back")
             self.content_label.setText(card["back"])
-            self.side_label.setStyleSheet(
-                """
+            self.side_label.setStyleSheet("""
                 QLabel {
                     color: #28a745;
                     background-color: #e6f7e6;
                     border-radius: 12px;
                     padding: 4px 12px;
                 }
-            """
-            )
+            """)
 
         self.counter_label.setText(f"{self.current_index + 1} / {len(self.flashcards)}")
 
@@ -332,7 +318,7 @@ class FlashcardsWidget(QWidget):
             button.setFixedWidth(button_width)
 
         # Update label fonts
-        title_font = QFont("Segoe UI", font_size + 2, QFont.Bold)
+        title_font = QFont("Segoe UI", font_size + 2, QFont.Weight.Bold)
         content_font = QFont("Segoe UI", font_size + 1)
         small_font = QFont("Segoe UI", max(9, font_size - 2))
 
@@ -343,6 +329,6 @@ class FlashcardsWidget(QWidget):
         if hasattr(self, "counter_label"):
             self.counter_label.setFont(small_font)
         if hasattr(self, "side_label"):
-            self.side_label.setFont(QFont("Segoe UI", font_size, QFont.Bold))
+            self.side_label.setFont(QFont("Segoe UI", font_size, QFont.Weight.Bold))
         if hasattr(self, "flip_hint"):
             self.flip_hint.setFont(small_font)
